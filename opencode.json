@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Personal hackathon rules for this repository (see .opencode/personal-rules.md).
+  "instructions": [".opencode/personal-rules.md"],
+  // Enforce my rules: ask before running anything, never commit or push.
+  "permissions": [
+    { "action": "shell", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "git log *", "effect": "allow" },
+    { "action": "shell", "resource": "git show *", "effect": "allow" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git commit *", "effect": "deny" },
+    { "action": "edit", "resource": "AGENTS.md", "effect": "ask" },
+    { "action": "edit", "resource": "CLAUDE.md", "effect": "ask" },
+    { "action": "edit", "resource": "README.md", "effect": "ask" },
+    { "action": "edit", "resource": "SUBMITTING.md", "effect": "ask" }
+  ]
+}
