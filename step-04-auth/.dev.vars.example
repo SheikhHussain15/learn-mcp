@@ -1,0 +1,4 @@
+# Fake values only. Copy to .dev.vars and replace locally; never commit .dev.vars.
+# Better Auth reads these from the runtime environment at request time.
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
