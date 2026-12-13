@@ -1,0 +1,72 @@
+import { z } from "zod";
+
+/**
+ * The ten questions approved for Stockroom. This list is the only source of
+ * truth for both the tool enum and the fixed SQL definitions.
+ */
+export const QUESTION_NAMES = [
+  "total_revenue",
+  "monthly_revenue",
+  "top_products",
+  "best_customers",
+  "sales_by_category",
+  "sales_by_city",
+  "average_order_value",
+  "total_orders",
+  "units_sold",
+  "repeat_customers",
+] as const;
+
+export type QuestionName = (typeof QUESTION_NAMES)[number];
+
+/** Check the calendar itself, so 2025-02-31 is refused before it reaches SQL. */
+function isRealCalendarDate(text: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+const dateText = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2025-03-01")
+  .refine(isRealCalendarDate, "Use a real calendar date");
+
+// .strict() means an unexpected field such as org_id, userId or sql is refused
+// before a handler ever runs. A model cannot smuggle in a company or SQL text.
+export const describeSchemaInputSchema = z.object({}).strict();
+
+export const answerQuestionInputSchema = z
+  .object({
+    question: z.enum(QUESTION_NAMES),
+    from: dateText.optional(),
+    to: dateText.optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      (value.from === undefined && value.to === undefined) ||
+      value.question === "monthly_revenue",
+    {
+      message: "Date filters are only supported for monthly_revenue.",
+      path: ["question"],
+    },
+  )
+  .refine((value) => !value.from || !value.to || value.from <= value.to, {
+    message: "from must be on or before to.",
+    path: ["from"],
+  });
+
+export const compareDesignsInputSchema = z
+  .object({
+    question: z.enum(QUESTION_NAMES),
+  })
+  .strict();

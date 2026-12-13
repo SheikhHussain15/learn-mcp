@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-05",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-11",
+	// Better Auth bundles can load two Zod copies (zod and zod/v4). Point
+	// zod/v4 at zod so the runtime does not throw "ZodLazy is not a constructor".
+	"alias": {
+		"zod/v4": "zod"
+	},
+	"d1_databases": [
+		{
+			// Step 05 has its own sign-in database, separate from earlier steps.
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-05-auth",
+			"database_id": "558582d9-57b5-47ac-8a5c-debabdfb8820",
+			"migrations_dir": "migrations"
+		}
+	]
+}

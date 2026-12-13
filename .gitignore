@@ -10,6 +10,7 @@ coverage/
 # Secrets: never commit these (your fork is public)
 .dev.vars
 .dev.vars.*
+.dev.vars.stable
 !.dev.vars.example
 .env
 .env.*
