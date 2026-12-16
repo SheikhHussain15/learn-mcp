@@ -4,11 +4,11 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { Client } from "pg";
 
-// Read-only integration checks against the already-verified step-05-dev branch.
+// Read-only integration checks against the already-verified step-06-dev branch.
 // Every query in this file is SELECT-only; no migration or seed is performed.
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DEMO_ORG = "demo-stockroom"; // fictional company loaded by migration 0001
-const EXPECTED_MASKED_HOST = "ep-****.c-5.ap-southeast-1.aws.neon.tech";
+const EXPECTED_HOST = "ep-rough-thunder-bin89g6h-pooler.c-5.ap-southeast-1.aws.neon.tech";
 
 function loadLocalVars() {
   const values = {};
@@ -19,6 +19,15 @@ function loadLocalVars() {
     if (at > 0) values[trimmed.slice(0, at).trim()] = trimmed.slice(at + 1).trim();
   }
   return values;
+}
+
+/** The complete hostname (not a secret); used to verify the intended branch. */
+function databaseHost(connectionString) {
+  try {
+    return new URL(connectionString).hostname;
+  } catch {
+    return "(unknown host)";
+  }
 }
 
 function report(name, ok, detail = "") {
@@ -50,9 +59,9 @@ function assertReadOnly(sql) {
 async function main() {
   const connectionString = loadLocalVars().DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is missing from .dev.vars.");
-  const masked = new URL(connectionString).hostname.replace(/^(ep-)[^.]+/, "$1****");
-  if (masked !== EXPECTED_MASKED_HOST) {
-    throw new Error("Connection does not match the verified step-05-dev endpoint.");
+  const host = databaseHost(connectionString);
+  if (host !== EXPECTED_HOST) {
+    throw new Error("Connection does not match the verified step-06-dev endpoint.");
   }
 
   // Bundle the TypeScript query modules in memory so the real functions are
@@ -105,11 +114,14 @@ async function main() {
 
   try {
     await client.connect();
+    // Forced RLS applies to this connection too; set the demo company for the
+    // whole script transaction so the existing read-only checks still see rows.
+    await query("SELECT set_config('app.tenant_id', $1, true)", [DEMO_ORG]);
     const identity = (await query("SELECT current_database() AS database, current_user AS role"))[0];
     check(
-      "branch identity matches step-05-dev",
-      identity.database === "neondb" && identity.role === "neondb_owner" && masked === EXPECTED_MASKED_HOST,
-      `${masked} | ${identity.database} | ${identity.role}`,
+      "branch identity matches step-06-dev",
+      identity.database === "neondb" && identity.role === "neondb_owner" && host === EXPECTED_HOST,
+      `${host} | ${identity.database} | ${identity.role}`,
     );
 
     // Independent raw rows: business values are computed in JavaScript, not by

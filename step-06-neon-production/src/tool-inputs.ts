@@ -70,3 +70,45 @@ export const compareDesignsInputSchema = z
     question: z.enum(QUESTION_NAMES),
   })
   .strict();
+
+const orderedDates = (value: { from?: string; to?: string }) =>
+  !value.from || !value.to || value.from <= value.to;
+
+export const listOrdersInputSchema = z
+  .object({
+    from: dateText.optional(),
+    to: dateText.optional(),
+    customerEmail: z.string().email().optional(),
+    productName: z.string().min(1).max(200).optional(),
+    limit: z.number().int().min(1).max(100).default(20),
+    cursor: z.string().min(1).max(500).optional(),
+  })
+  .strict()
+  .refine(orderedDates, { message: "from must be on or before to.", path: ["from"] });
+
+export const SALES_SUMMARY_GROUPS = ["month", "product", "customer"] as const;
+
+export const getSalesSummaryInputSchema = z
+  .object({
+    group: z.enum(SALES_SUMMARY_GROUPS),
+    from: dateText.optional(),
+    to: dateText.optional(),
+  })
+  .strict()
+  .refine(orderedDates, { message: "from must be on or before to.", path: ["from"] });
+
+export const createOrderInputSchema = z
+  .object({
+    customerEmail: z.string().email(),
+    orderDate: dateText,
+    items: z
+      .array(
+        z.object({
+          productName: z.string().min(1).max(200),
+          quantity: z.number().int().min(1).max(10000),
+        }),
+      )
+      .min(1)
+      .max(50),
+  })
+  .strict();

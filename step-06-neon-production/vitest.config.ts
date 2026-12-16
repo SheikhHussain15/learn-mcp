@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { cloudflareTest } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { configDefaults, defineConfig } from "vitest/config";
 
 const migrationSql = fs.readFileSync(
@@ -11,17 +11,18 @@ const migrationSql = fs.readFileSync(
 export default defineConfig({
   plugins: [
     cloudflareTest({
-      wrangler: { configPath: "./wrangler.jsonc" },
-      // Pool 0.23.0 ships an older workerd than this project's Wrangler.
-      // Keep production Wrangler config unchanged; cap only the test runtime.
+      // Load bindings, entrypoint and compatibility date from cloudflare.config.ts.
+      config: true,
       miniflare: {
-        compatibilityDate: "2026-08-22",
-        // The test environment has its own D1 storage, so it needs the same
-        // schema that wrangler applied to the local dev database.
+        // The test environment has its own D1 storage, so it needs the auth
+        // schema that a real database gets from its migrations.
         bindings: { TEST_MIGRATION_SQL: migrationSql },
       },
     }),
   ],
+  resolve: {
+    alias: { "zod/v4": "zod" },
+  },
   test: {
     // Archived previous-attempt code is kept for reference only. Its packages
     // are intentionally not installed, so it must not be part of this suite.

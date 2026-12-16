@@ -1,4 +1,4 @@
-/// <reference types="@cloudflare/vitest-pool-workers/types" />
+/// <reference types="@cloudflare/vitest-plugin/types" />
 
 import { SELF } from "cloudflare:test";
 import { beforeAll, expect, test } from "vitest";

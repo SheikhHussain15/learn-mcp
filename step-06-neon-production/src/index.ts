@@ -41,7 +41,7 @@ let handler!: ReturnType<typeof createMcpHandler>;
 
 function createServer(): McpServer {
   const server = new McpServer({
-    name: "learn-mcp-step-05",
+    name: "learn-mcp-step-06",
     version: "1.0.0",
   });
 

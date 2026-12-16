@@ -1,18 +1,25 @@
 import { env } from "cloudflare:workers";
 import type { AuthInfo, McpServer } from "@modelcontextprotocol/server";
 import type { Client } from "pg";
+import type { DbEnv } from "./db";
 import type { VerifiedIdentity } from "./identity";
 import {
   answerQuestionInputSchema,
   compareDesignsInputSchema,
+  createOrderInputSchema,
   describeSchemaInputSchema,
+  getSalesSummaryInputSchema,
+  listOrdersInputSchema,
 } from "./tool-inputs";
 import {
   compareDesigns,
   QUESTION_DEFINITIONS,
   runBusinessQuestion,
 } from "./business-queries";
+import { createOrder } from "./create-order";
+import { runListOrders, runSalesSummary } from "./production-queries";
 import { describeSalesSchema } from "./schema-info";
+import { forTenant } from "./tenant";
 
 type RequestContextLike = { http?: { authInfo?: AuthInfo } };
 type GetIdentity = (ctx: RequestContextLike) => VerifiedIdentity;
@@ -20,7 +27,7 @@ type GetIdentity = (ctx: RequestContextLike) => VerifiedIdentity;
 const QUESTION_HELP = QUESTION_DEFINITIONS.map((q) => `${q.name}: ${q.measures}`).join("; ");
 
 /**
- * Register the three read-only sales tools. `getIdentity` is the Step 04
+ * Register the five read-only sales tools. `getIdentity` is the Step 04
  * helper that reads the company from the verified access token; none of these
  * tools accepts a company ID, a user ID or SQL text.
  */
@@ -34,8 +41,8 @@ export function registerSalesTools(server: McpServer, getIdentity: GetIdentity):
       annotations: { readOnlyHint: true, destructiveHint: false },
     },
     async (_args, ctx) => {
-      getIdentity(ctx); // authentication is required even though no data rows are read
-      const result = await withSalesClient((client) => describeSalesSchema(client));
+      const identity = getIdentity(ctx); // authentication is required even though no data rows are read
+      const result = await withSalesClient(identity.orgId, (client) => describeSalesSchema(client));
       return {
         content: [{ type: "text", text: result.summary }],
         structuredContent: result,
@@ -52,7 +59,7 @@ export function registerSalesTools(server: McpServer, getIdentity: GetIdentity):
     },
     async ({ question, from, to }, ctx) => {
       const identity = getIdentity(ctx);
-      const result = await withSalesClient((client) =>
+      const result = await withSalesClient(identity.orgId, (client) =>
         runBusinessQuestion(client, identity.orgId, question, { from, to }),
       );
       return {
@@ -71,11 +78,71 @@ export function registerSalesTools(server: McpServer, getIdentity: GetIdentity):
     },
     async ({ question }, ctx) => {
       const identity = getIdentity(ctx);
-      const result = await withSalesClient((client) =>
+      const result = await withSalesClient(identity.orgId, (client) =>
         compareDesigns(client, identity.orgId, question),
       );
       return {
         content: [{ type: "text", text: `${result.summary} ${result.differences[0]}` }],
+        structuredContent: result,
+      };
+    },
+  );
+
+  server.registerTool(
+    "list_orders",
+    {
+      description:
+        "List your company's orders one page at a time. Filter by date range, customer email or product name. Returns a limited page plus a cursor for the next page; pass that cursor back to continue. The company comes from the signed-in token, never from an argument.",
+      inputSchema: listOrdersInputSchema,
+      annotations: { readOnlyHint: true, destructiveHint: false },
+    },
+    async ({ from, to, customerEmail, productName, limit, cursor }, ctx) => {
+      const identity = getIdentity(ctx);
+      const result = await withSalesClient(identity.orgId, (client) =>
+        runListOrders(client, identity.orgId, { from, to, customerEmail, productName, limit, cursor }),
+      );
+      return {
+        content: [{ type: "text", text: result.summary }],
+        structuredContent: result,
+      };
+    },
+  );
+
+  server.registerTool(
+    "get_sales_summary",
+    {
+      description:
+        "Return compact sales totals for your company grouped by month, product or customer. Optional inclusive date filters. Results are limited to 20 rows so they fit the model's context; no customer records are returned.",
+      inputSchema: getSalesSummaryInputSchema,
+      annotations: { readOnlyHint: true, destructiveHint: false },
+    },
+    async ({ group, from, to }, ctx) => {
+      const identity = getIdentity(ctx);
+      const result = await withSalesClient(identity.orgId, (client) =>
+        runSalesSummary(client, identity.orgId, { group, from, to }),
+      );
+      return {
+        content: [{ type: "text", text: result.summary }],
+        structuredContent: result,
+      };
+    },
+  );
+
+  server.registerTool(
+    "create_order",
+    {
+      description:
+        "Create an order for your company. Supply a customer email, an order date and at least one product with a positive quantity. The order and all items are saved together in one transaction; prices are taken from the current catalog, never from the arguments. The company comes from the signed-in token, never from an argument.",
+      inputSchema: createOrderInputSchema,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false },
+    },
+    async ({ customerEmail, orderDate, items }, ctx) => {
+      const identity = getIdentity(ctx);
+      const result = await withSalesClient(identity.orgId, (client) =>
+        createOrder(client, identity.orgId, { customerEmail, orderDate, items }),
+      );
+      return {
+        content: [{ type: "text", text: result.summary }],
         structuredContent: result,
       };
     },
@@ -89,7 +156,10 @@ const QUESTION_NAMES_FOR_HELP = QUESTION_DEFINITIONS.map((q) => q.name).join(", 
  * collects modules. Loading it inside a tool call keeps tools/list testable
  * without opening a database connection. In production it loads on first use.
  */
-async function withSalesClient<T>(run: (client: Client) => Promise<T>): Promise<T> {
+async function withSalesClient<T>(
+  orgId: string,
+  run: (client: Client) => Promise<T>,
+): Promise<T> {
   const { withClient } = await import("./db");
-  return withClient(env as Env, run);
+  return withClient(env as DbEnv, (client) => forTenant(client, orgId, run));
 }

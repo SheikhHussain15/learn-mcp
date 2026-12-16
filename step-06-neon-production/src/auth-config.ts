@@ -8,8 +8,8 @@ export type AuthEnv = Env & {
 };
 
 // The claim name must stay stable after the first deployment. It is a name,
-// not a URL we fetch, so it is fixed to this Step 05 Worker's address.
-export const ORG_CLAIM = "https://learn-mcp-step-05.hr7730774.workers.dev/org";
+// not a URL we fetch, so it is fixed to this Step 06 Worker's address.
+export const ORG_CLAIM = "https://learn-mcp-step-06.hr7730774.workers.dev/org";
 
 export const SCOPES = [
   "openid",

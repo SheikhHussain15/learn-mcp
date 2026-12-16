@@ -1,6 +1,9 @@
 import { Client } from "pg";
 
-export type DbEnv = { DATABASE_URL?: string };
+// The Worker receives its Neon connection string from the Hyperdrive binding,
+// not from a secret. Optional so the missing-binding case fails with a clear
+// error before the real binding is configured.
+export type DbEnv = { HYPERDRIVE?: { connectionString?: string } };
 
 // A client is put in this set only while withClient is closing it. The error
 // listener uses that to tell expected cleanup from a real connection failure.
@@ -73,11 +76,13 @@ function logClientError(client: Client, error: unknown): void {
 
 /**
  * Create one pg client for one request. The connection string comes only from
- * the environment; it is never taken from a tool argument and never logged.
+ * the Hyperdrive binding; it is never taken from a tool argument and never logged.
  */
 export function createClient(env: DbEnv): Client {
   const connectionString =
-    typeof env.DATABASE_URL === "string" ? env.DATABASE_URL.trim() : "";
+    typeof env.HYPERDRIVE?.connectionString === "string"
+      ? env.HYPERDRIVE.connectionString.trim()
+      : "";
   if (!connectionString) {
     throw new Error("The sales database is not configured.");
   }

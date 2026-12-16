@@ -56,12 +56,14 @@ test("a missing connection string gives a short, safe error", () => {
 });
 
 test("an empty connection string gives a short, safe error", () => {
-  expect(() => createClient({ DATABASE_URL: "   " })).toThrowError(/not configured/);
+  expect(() => createClient({ HYPERDRIVE: { connectionString: "   " } })).toThrowError(/not configured/);
 });
 
 test("every client gets an error listener before it connects", () => {
   const client = createClient({
-    DATABASE_URL: "postgresql://user:example@localhost/db?sslmode=require",
+    HYPERDRIVE: {
+      connectionString: "postgresql://user:example@localhost/db?sslmode=require",
+    },
   });
   expect(client.listenerCount("error")).toBe(1);
 });
@@ -112,7 +114,7 @@ test("a successful query stays successful when cleanup emits an expected error",
   const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
   fakeClientClass.endError = new Error("Connection terminated");
 
-  const rows = await withClient({ DATABASE_URL: "postgresql://u:p@example.db/db" }, (client) =>
+  const rows = await withClient({ HYPERDRIVE: { connectionString: "postgresql://u:p@example.db/db" } }, (client) =>
     client.query("SELECT 1").then((result) => result.rows),
   );
 
@@ -128,7 +130,7 @@ test("a logging failure cannot break a successful response", async () => {
   });
   fakeClientClass.endError = new Error("Backend protocol corrupted");
 
-  const rows = await withClient({ DATABASE_URL: "postgresql://u:p@example.db/db" }, (client) =>
+  const rows = await withClient({ HYPERDRIVE: { connectionString: "postgresql://u:p@example.db/db" } }, (client) =>
     client.query("SELECT 1").then((result) => result.rows),
   );
 

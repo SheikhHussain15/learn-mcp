@@ -1,20 +1,20 @@
 {
-  "name": "learn-mcp-step-05",
+  "name": "learn-mcp-step-06",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "typecheck": "wrangler types && tsc",
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc",
     "test": "vitest run",
-    "db:check": "node scripts/migrate.mjs --branch step-05-dev --ping",
-    "migrate:check": "node scripts/migrate.mjs --branch step-05-dev --check",
-    "migrate": "node scripts/migrate.mjs --branch step-05-dev",
-    "db:anomalies": "node scripts/anomalies.mjs --branch step-05-dev",
-    "test:real-db": "node scripts/real-db-tests.mjs",
-    "migrate:stable:check": "node scripts/migrate-stable.mjs --branch step-05 --check",
-    "migrate:stable": "node scripts/migrate-stable.mjs --branch step-05"
+    "db:check": "node scripts/migrate.mjs --branch step-06-dev --ping",
+    "migrate:check": "node scripts/migrate.mjs --branch step-06-dev --check",
+    "migrate": "node scripts/migrate.mjs --branch step-06-dev",
+    "migrate:prod:check": "node scripts/migrate-production.mjs --branch step-06 --check",
+    "migrate:prod": "node scripts/migrate-production.mjs --branch step-06",
+    "test:real-db": "node scripts/real-db-tests.mjs"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.30",
@@ -27,10 +27,16 @@
     "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@types/node": "^26.6.11",
+    "cf": "1.1.0",
     "typescript": "7.0.2",
-    "vitest": "4.1.12",
-    "wrangler": "^4.173.1"
+    "vite": "8.4.3",
+    "vitest": "4.1.12"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
   }
 }

@@ -4,8 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 
-// This runner may only ever target the Step 05 development branch.
-const ALLOWED_BRANCH = "step-05-dev";
+// This runner may only ever target the Step 06 development branch.
+// The complete hostname must be supplied with --expect-host and is checked
+// before any connection is made.
+const ALLOWED_BRANCH = "step-06-dev";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function requireDevBranch() {
@@ -13,6 +15,11 @@ function requireDevBranch() {
   if (at < 0 || process.argv[at + 1] !== ALLOWED_BRANCH) {
     throw new Error(`Refusing to run: this script only accepts --branch ${ALLOWED_BRANCH}.`);
   }
+}
+
+function arg(name) {
+  const at = process.argv.indexOf(name);
+  return at >= 0 ? process.argv[at + 1] : undefined;
 }
 
 /** Optional --only <filename> narrows an apply to one numbered file. */
@@ -45,10 +52,10 @@ function loadLocalVars() {
   return values;
 }
 
-function maskedHost(connectionString) {
+/** The complete hostname (not a secret); used to verify the intended branch. */
+function databaseHost(connectionString) {
   try {
-    const host = new URL(connectionString).hostname;
-    return host.replace(/^(ep-)[^.]+/, "$1****");
+    return new URL(connectionString).hostname;
   } catch {
     return "(unknown host)";
   }
@@ -103,6 +110,10 @@ async function applyMigrations(client, onlyFile) {
 
 async function main() {
   requireDevBranch();
+  const expectHost = arg("--expect-host");
+  if (!expectHost) {
+    throw new Error("--expect-host <complete-database-hostname> is required for all migration commands.");
+  }
   const onlyFile = requestedOnlyFile();
 
   const isApply = process.argv.includes("--apply");
@@ -115,6 +126,13 @@ async function main() {
     throw new Error("DATABASE_URL is missing from .dev.vars.");
   }
 
+  // Verify the full hostname before connecting; a masked host cannot tell
+  // two branches of the same Neon project apart.
+  const host = databaseHost(connectionString);
+  if (host !== expectHost) {
+    throw new Error("Database host does not match --expect-host. Refusing to connect.");
+  }
+
   const client = new Client({ connectionString });
   client.on("error", () => undefined);
   try {
@@ -123,6 +141,7 @@ async function main() {
     if (isPing) {
       await client.query("SELECT 1");
       console.log("Connected to Neon with a read-only check. No changes were made.");
+      console.log("  host:", host);
       return;
     }
 
@@ -130,7 +149,6 @@ async function main() {
       "SELECT current_database() AS database, current_user AS role, version() AS version",
     );
     const row = identity.rows[0] ?? {};
-    const host = maskedHost(connectionString);
     const database = String(row.database ?? "(unknown)");
     const role = String(row.role ?? "(unknown)");
     const fingerprint = createHash("sha256")
@@ -138,7 +156,7 @@ async function main() {
       .digest("hex")
       .slice(0, 12);
 
-    console.log("Connected database identity (masked):");
+    console.log("Connected database identity:");
     console.log("  host:", host);
     console.log("  database:", database);
     console.log("  role:", role);
@@ -147,7 +165,7 @@ async function main() {
 
     if (!isApply) {
       console.log(
-        "Stopping before any change. Compare the details above with step-05-dev in the Neon console, then ask for approval to apply.",
+        "Stopping before any change. Compare the details above with step-06-dev in the Neon console, then ask for approval to apply.",
       );
       return;
     }
