@@ -1,0 +1,15 @@
+# Fake values only. Copy to .dev.vars and replace locally; never commit .dev.vars.
+# Better Auth reads these from the runtime environment at request time.
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# DATABASE_URL is for the Node.js migration and database verification scripts
+# only (scripts/migrate.mjs and scripts/real-db-tests.mjs). The Worker no longer
+# uses it. For local work, use the step-07-dev branch connection string here.
+# Never put a real connection string in this example file.
+DATABASE_URL=postgresql://user:password@host/db?sslmode=require
+# Local Worker runs reach Neon through the Hyperdrive binding instead. Set the
+# next variable in your shell or a git-ignored .env file (NOT in .dev.vars),
+# pointing at the step-07-dev branch:
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://user:password@host/db?sslmode=require
+# Production Hyperdrive points at the step-07 branch with the connector role.
+# No connection string is stored in cloudflare.config.ts.

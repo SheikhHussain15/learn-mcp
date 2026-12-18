@@ -1,0 +1,44 @@
+{
+  "name": "learn-mcp-step-07",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "typecheck": "cf workers types && tsc",
+    "test": "vitest run",
+    "db:check": "node scripts/migrate.mjs --branch step-07-dev --ping",
+    "migrate:check": "node scripts/migrate.mjs --branch step-07-dev --check",
+    "migrate": "node scripts/migrate.mjs --branch step-07-dev",
+    "migrate:prod:check": "node scripts/migrate-production.mjs --branch step-07 --check",
+    "migrate:prod": "node scripts/migrate-production.mjs --branch step-07",
+    "migrate:all": "node scripts/migrate-all-tenants.mjs",
+    "test:real-db": "node scripts/real-db-tests.mjs"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/sso": "^1.7.30",
+    "@modelcontextprotocol/server": "2.3.1",
+    "@types/pg": "8.23.1",
+    "agents": "0.31.0",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vitest-plugin": "1.11.3",
+    "@types/node": "^26.6.11",
+    "cf": "1.1.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vitest": "4.1.12"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261208.1": true
+  }
+}
