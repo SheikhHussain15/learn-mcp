@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS tenants (org_id TEXT PRIMARY KEY, tier TEXT NOT NULL CHECK (tier IN ('shared', 'enterprise')), database_binding TEXT NOT NULL CHECK (database_binding IN ('HYPERDRIVE', 'HYPERDRIVE_ENTERPRISE')));

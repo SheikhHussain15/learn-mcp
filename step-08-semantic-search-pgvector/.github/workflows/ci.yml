@@ -1,0 +1,40 @@
+name: Step 08 CI
+
+# Runs from the repository root. The learner adds POLICY_ORG_A/B as repository
+# variables. No secrets or connection strings are needed: CI uses the
+# deterministic embedder on both sides of the question set.
+on:
+  push:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+  pull_request:
+    paths:
+      - "step-08-semantic-search-pgvector/**"
+
+defaults:
+  run:
+    working-directory: step-08-semantic-search-pgvector
+
+jobs:
+  build-and-retrieval:
+    runs-on: ubuntu-latest
+    env:
+      # Test mode embeds both questions and sample passages offline with the
+      # deterministic embedder: no Workers AI token and no Neon connection.
+      EMBEDDING_PROVIDER: test
+      POLICY_ORG_A: ${{ vars.POLICY_ORG_A }}
+      POLICY_ORG_B: ${{ vars.POLICY_ORG_B }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests (deterministic embedder, no remote bindings)
+        run: npm test
+      - name: Retrieval question set (deterministic embedder)
+        run: npm run eval:retrieval

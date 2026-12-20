@@ -1,0 +1,8 @@
+{
+  "note": "Three product-code questions tried beside semantic search. Hybrid search is NOT added: these must show a measured benefit first, and the sample catalog currently has no product-code column for word search to match.",
+  "questions": [
+    "Which product is SKU-4471-B?",
+    "Find item code notebook-a4 for the stationery order",
+    "Do you stock SKU-9900? Cold chain box"
+  ]
+}

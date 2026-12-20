@@ -1,0 +1,1 @@
+CREATE TABLE ssoProvider (id TEXT PRIMARY KEY NOT NULL, issuer TEXT NOT NULL, oidcConfig TEXT, samlConfig TEXT, userId TEXT REFERENCES user(id), providerId TEXT NOT NULL UNIQUE, organizationId TEXT, domain TEXT NOT NULL, createdAt DATE, updatedAt DATE);
