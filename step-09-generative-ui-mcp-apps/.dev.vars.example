@@ -1,0 +1,25 @@
+# Fake values only. Copy to .dev.vars and replace locally; never commit .dev.vars.
+# Better Auth reads these from the runtime environment at request time.
+BETTER_AUTH_URL=http://localhost:8787
+BETTER_AUTH_SECRET=replace-with-a-long-random-secret
+# DATABASE_URL is for the Node.js migration and database verification scripts
+# only (scripts/migrate.mjs and scripts/real-db-tests.mjs). The Worker no longer
+# uses it. For local work, use the step-09-dev branch connection string here.
+# Never put a real connection string in this example file.
+DATABASE_URL=postgresql://user:password@host/db?sslmode=require
+# Local Worker runs reach Neon through the Hyperdrive binding instead. Set the
+# next variable in your shell or a git-ignored .env file (NOT in .dev.vars),
+# pointing at the step-09-dev branch:
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://user:password@host/db?sslmode=require
+# Production Hyperdrive points at the step-09 branch with the connector role.
+# No connection string is stored in cloudflare.config.ts.
+#
+# npm run embed loads this file. Tokens and IDs below are FAKE placeholders:
+# put real values in .dev.vars (git-ignored), never in this example file.
+# Use this token name on purpose: cf looks for CLOUDFLARE_API_TOKEN to deploy.
+WORKERS_AI_API_TOKEN=replace-with-a-workers-ai-api-token
+CLOUDFLARE_ACCOUNT_ID=replace-with-your-cloudflare-account-id
+# The two companies you signed up for this step. Their IDs come from your
+# authenticated organizations, never from a model or a tool argument.
+POLICY_ORG_A=replace-with-first-company-id
+POLICY_ORG_B=replace-with-second-company-id

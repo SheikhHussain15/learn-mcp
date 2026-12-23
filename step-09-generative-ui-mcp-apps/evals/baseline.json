@@ -1,0 +1,6 @@
+{
+  "note": "Keep maxCosineDistance in sync with MAX_COSINE_DISTANCE in src/semantic-search.ts. CI fails if found-in-top-three or correct abstentions drop below these counts.",
+  "maxCosineDistance": 0.35,
+  "foundInTopThree": 10,
+  "correctAbstentions": 2
+}

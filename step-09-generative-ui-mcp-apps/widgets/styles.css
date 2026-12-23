@@ -1,0 +1,36 @@
+/* Every colour falls back when the host does not supply its theme variables. */
+:root {
+  --ink: var(--color-text-primary, #14171a);
+  --muted: var(--color-text-secondary, #5b6673);
+  --line: var(--color-border-default, #d9dee4);
+  --surface: var(--color-background-primary, transparent);
+  --accent: #2563eb;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: 14px;
+  color-scheme: light dark;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.wrap { padding: 4px 2px; }
+.title { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 12px; }
+.msg { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.error { border-color: #c0392b; color: #c0392b; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; }
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "note": "Twelve fixed questions: five answerable and one off-topic per company. company A/B map to POLICY_ORG_A and POLICY_ORG_B in .dev.vars. Expected line is the rule's line in its document.",
+  "questions": [
+    {
+      "company": "A",
+      "question": "Can I give a new customer a five percent discount?",
+      "expect": { "documentId": "discounts.md", "line": 1 }
+    },
+    {
+      "company": "A",
+      "question": "What is the biggest discount allowed for a returning shopper?",
+      "expect": { "documentId": "discounts.md", "line": 2 }
+    },
+    {
+      "company": "A",
+      "question": "Who has to approve a discount above ten percent?",
+      "expect": { "documentId": "discounts.md", "line": 3 }
+    },
+    {
+      "company": "A",
+      "question": "Can a customer return an opened item for cash?",
+      "expect": { "documentId": "returns.md", "line": 2 }
+    },
+    {
+      "company": "A",
+      "question": "When does a standard invoice have to be paid?",
+      "expect": { "documentId": "credit-terms.md", "line": 1 }
+    },
+    {
+      "company": "A",
+      "question": "Do you sell cold storage containers for vaccines?",
+      "expect": { "abstain": true }
+    },
+    {
+      "company": "B",
+      "question": "How much can I discount a first-time buyer?",
+      "expect": { "documentId": "discounts.md", "line": 1 }
+    },
+    {
+      "company": "B",
+      "question": "What discount is allowed for repeat customers?",
+      "expect": { "documentId": "discounts.md", "line": 2 }
+    },
+    {
+      "company": "B",
+      "question": "Who signs off on discounts above twenty-five percent?",
+      "expect": { "documentId": "discounts.md", "line": 3 }
+    },
+    {
+      "company": "B",
+      "question": "How many days do I have to return an unopened product?",
+      "expect": { "documentId": "returns.md", "line": 1 }
+    },
+    {
+      "company": "B",
+      "question": "Is there a discount for paying an invoice early?",
+      "expect": { "documentId": "credit-terms.md", "line": 2 }
+    },
+    {
+      "company": "B",
+      "question": "Can staff take office furniture home without paying?",
+      "expect": { "abstain": true }
+    }
+  ]
+}
